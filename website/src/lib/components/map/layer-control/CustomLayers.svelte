@@ -225,13 +225,11 @@
             tileUrls = layer.tileUrls;
             maxZoom = layer.maxZoom;
             layerType = layer.layerType;
-            resourceType = layer.resourceType;
         } else {
             name = '';
             tileUrls = [''];
             maxZoom = 20;
             layerType = 'basemap';
-            resourceType = 'raster';
         }
     }
 </script>
