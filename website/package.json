@@ -10,6 +10,8 @@
         "preview": "vite preview",
         "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
         "check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
+        "test": "vitest run",
+        "test:watch": "vitest",
         "lint": "prettier --check . --config ../.prettierrc --ignore-path ../.prettierignore --ignore-path ./.gitignore && eslint .",
         "format": "prettier --write . --config ../.prettierrc --ignore-path ../.prettierignore --ignore-path ./.gitignore"
     },
@@ -55,6 +57,7 @@
         "typescript": "^5.8.3",
         "vaul-svelte": "^1.0.0-next.7",
         "vite": "^6.3.5",
+        "vitest": "^2.1.9",
         "vite-plugin-node-polyfills": "^0.23.0"
     },
     "type": "module",
@@ -72,8 +75,10 @@
         "gpx": "file:../gpx",
         "immer": "^10.1.1",
         "jszip": "^3.10.1",
+        "maplibre-contour": "^0.1.0",
         "mapillary-js": "^4.1.2",
         "maplibre-gl": "^5.16.0",
+        "pmtiles": "^4.4.0",
         "sanitize-html": "^2.17.0",
         "sortablejs": "^1.15.6",
         "tailwind-merge": "^3.3.0"

@@ -3,6 +3,7 @@ import { get, type Writable } from 'svelte/store';
 import {
     basemaps,
     defaultBasemap,
+    type LayerStyleInfo,
     maptilerKeyPlaceHolder,
     overlays,
     terrainSources,
@@ -168,9 +169,11 @@ export class StyleManager {
         }
     }
 
-    async get(
-        styleInfo: maplibregl.StyleSpecification | string
-    ): Promise<maplibregl.StyleSpecification> {
+    async get(styleInfo: LayerStyleInfo | string): Promise<maplibregl.StyleSpecification> {
+        if (typeof styleInfo === 'function') {
+            return await styleInfo();
+        }
+
         if (typeof styleInfo === 'string') {
             let styleUrl = styleInfo as string;
             if (styleUrl.includes(maptilerKeyPlaceHolder)) {

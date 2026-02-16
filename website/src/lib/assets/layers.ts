@@ -30,7 +30,12 @@ import bikerouterGravel from './custom/bikerouter-gravel.json';
 
 export const maptilerKeyPlaceHolder = 'MAPTILER_KEY';
 
-export const basemaps: { [key: string]: string | StyleSpecification } = {
+export type LayerStyleInfo =
+    | string
+    | StyleSpecification
+    | (() => StyleSpecification | Promise<StyleSpecification>);
+
+export const basemaps: { [key: string]: LayerStyleInfo } = {
     maptilerTopo: `https://api.maptiler.com/maps/topo-v4/style.json?key=${maptilerKeyPlaceHolder}`,
     maptilerOutdoors: `https://api.maptiler.com/maps/outdoor-v4/style.json?key=${maptilerKeyPlaceHolder}`,
     maptilerSatellite: `https://api.maptiler.com/maps/hybrid-v4/style.json?key=${maptilerKeyPlaceHolder}`,
@@ -123,6 +128,44 @@ export const basemaps: { [key: string]: string | StyleSpecification } = {
         ],
     },
     utagawaVTT: 'https://maps.utagawavtt.com/styles/utagawavtt/style.json',
+    pubmapTest: {
+        version: 8,
+        sources: {
+            pubmapTest: {
+                type: 'raster',
+                url: 'pmtiles://https://pubmap.montagne.top/Test.pmtiles',
+                tileSize: 256,
+                attribution:
+                    '&copy; <a href="https://pubmap.montagne.top" target="_blank">pubmap.montagne.top</a>',
+            },
+        },
+        layers: [
+            {
+                id: 'pubmapTest',
+                type: 'raster',
+                source: 'pubmapTest',
+            },
+        ],
+    },
+    pubmapBugianen: {
+        version: 8,
+        sources: {
+            pubmapBugianen: {
+                type: 'raster',
+                url: 'pmtiles://https://pubmap.montagne.top/Bugianen.pmtiles',
+                tileSize: 256,
+                attribution:
+                    '&copy; <a href="https://pubmap.montagne.top" target="_blank">pubmap.montagne.top</a>',
+            },
+        },
+        layers: [
+            {
+                id: 'pubmapBugianen',
+                type: 'raster',
+                source: 'pubmapBugianen',
+            },
+        ],
+    },
     swisstopoRaster: {
         version: 8,
         sources: {
@@ -345,7 +388,7 @@ export const basemaps: { [key: string]: string | StyleSpecification } = {
     },
 };
 
-export const overlays: { [key: string]: string | StyleSpecification } = {
+export const overlays: { [key: string]: LayerStyleInfo } = {
     cyclOSMlite: {
         version: 8,
         sources: {
@@ -406,6 +449,53 @@ export const overlays: { [key: string]: string | StyleSpecification } = {
                 source: 'mapterhornHillshade',
             },
         ],
+    },
+    mapterhornContours: async () => {
+        const { getMapterhornDemSource, ensureContourProtocols } =
+            await import('$lib/components/map/protocols');
+        ensureContourProtocols();
+        const demSource = getMapterhornDemSource();
+
+        return {
+            version: 8,
+            sources: {
+                mapterhornContours: {
+                    type: 'vector',
+                    tiles: [
+                        demSource.contourProtocolUrl({
+                            multiplier: 1,
+                            thresholds: {
+                                11: [200, 1000],
+                                12: [100, 500],
+                                13: [100, 500],
+                                14: [50, 200],
+                                15: [20, 100],
+                            },
+                            elevationKey: 'ele',
+                            levelKey: 'level',
+                            contourLayer: 'contours',
+                            overzoom: 1,
+                        }),
+                    ],
+                    maxzoom: 16,
+                },
+            },
+            layers: [
+                {
+                    id: 'mapterhornContours',
+                    type: 'line',
+                    source: 'mapterhornContours',
+                    'source-layer': 'contours',
+                    paint: {
+                        'line-color': 'rgba(0,0,0, 50%)',
+                        'line-width': ['match', ['get', 'level'], 1, 1, 0.5],
+                    },
+                    layout: {
+                        'line-join': 'round',
+                    },
+                },
+            ],
+        };
     },
     swisstopoSlope: {
         version: 8,
@@ -784,6 +874,8 @@ export const basemapTree: LayerTreeType = {
             openHikingMap: true,
             cyclOSM: true,
             utagawaVTT: true,
+            pubmapTest: true,
+            pubmapBugianen: true,
         },
         countries: {
             belgium: {
@@ -842,6 +934,7 @@ export const overlayTree: LayerTreeType = {
             bikerouterGravel: true,
             cyclOSMlite: true,
             mapterhornHillshade: true,
+            mapterhornContours: true,
             openRailwayMap: true,
         },
         countries: {
@@ -928,6 +1021,7 @@ export const defaultOverlays: LayerTreeType = {
             bikerouterGravel: false,
             cyclOSMlite: false,
             mapterhornHillshade: false,
+            mapterhornContours: false,
             openRailwayMap: false,
         },
         countries: {
@@ -1008,6 +1102,8 @@ export const defaultBasemapTree: LayerTreeType = {
             openHikingMap: true,
             cyclOSM: true,
             utagawaVTT: true,
+            pubmapTest: true,
+            pubmapBugianen: true,
         },
         countries: {
             belgium: {
@@ -1066,6 +1162,7 @@ export const defaultOverlayTree: LayerTreeType = {
             bikerouterGravel: false,
             cyclOSMlite: false,
             mapterhornHillshade: false,
+            mapterhornContours: false,
             openRailwayMap: false,
         },
         countries: {
@@ -1140,7 +1237,7 @@ export type CustomLayer = {
     tileUrls: string[];
     maxZoom: number;
     layerType: 'basemap' | 'overlay';
-    resourceType: 'raster' | 'vector';
+    resourceType: 'raster' | 'vector' | 'pmtiles';
     value: string | maplibregl.StyleSpecification;
 };
 
