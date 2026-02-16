@@ -23,6 +23,10 @@
     import { remove } from './utils';
     import { settings } from '$lib/logic/settings';
     import { dndzone } from 'svelte-dnd-action';
+    import {
+        buildPmtilesRasterStyle,
+        detectCustomLayerResourceType,
+    } from '$lib/components/map/layer-control/custom-layer-style';
 
     const {
         customLayers,
@@ -40,11 +44,8 @@
     let tileUrls: string[] = $state(['']);
     let maxZoom: number = $state(20);
     let layerType: 'basemap' | 'overlay' = $state('basemap');
-    let resourceType: 'raster' | 'vector' = $derived.by(() => {
-        if (tileUrls[0].length > 0 && tileUrls[0].includes('.json')) {
-            return 'vector';
-        }
-        return 'raster';
+    let resourceType: 'raster' | 'vector' | 'pmtiles' = $derived.by(() => {
+        return detectCustomLayerResourceType(tileUrls);
     });
 
     let selectedLayerId: string | undefined = $state(undefined);
@@ -85,6 +86,22 @@
         setDataFromSelectedLayer(selectedLayerId);
     });
 
+    function updateCustomBasemapTree(items: { id: string; name: string }[]) {
+        const basemapsNode = $selectedBasemapTree.basemaps as Record<string, any>;
+        basemapsNode['custom'] = items.reduce((acc: Record<string, boolean>, item) => {
+            acc[item.id] = true;
+            return acc;
+        }, {});
+    }
+
+    function updateCustomOverlayTree(items: { id: string; name: string }[]) {
+        const overlaysNode = $selectedOverlayTree.overlays as Record<string, any>;
+        overlaysNode['custom'] = items.reduce((acc: Record<string, boolean>, item) => {
+            acc[item.id] = true;
+            return acc;
+        }, {});
+    }
+
     function createLayer() {
         if (selectedLayerId && $customLayers[selectedLayerId].layerType !== layerType) {
             deleteLayer(selectedLayerId);
@@ -108,6 +125,8 @@
 
         if (resourceType === 'vector') {
             layer.value = layer.tileUrls[0];
+        } else if (resourceType === 'pmtiles') {
+            layer.value = buildPmtilesRasterStyle(layerId, layer.tileUrls[0]);
         } else {
             layer.value = {
                 version: 8,
@@ -258,10 +277,7 @@
         onfinalize={(e) => {
             customBasemapItems = e.detail.items;
             $customBasemapOrder = customBasemapItems.map((item) => item.id);
-            $selectedBasemapTree.basemaps['custom'] = customBasemapItems.reduce((acc, item) => {
-                acc[item.id] = true;
-                return acc;
-            }, {});
+            updateCustomBasemapTree(customBasemapItems);
         }}
     >
         {#each customBasemapItems as item (item.id)}
@@ -314,10 +330,7 @@
         onfinalize={(e) => {
             customOverlayItems = e.detail.items;
             $customOverlayOrder = customOverlayItems.map((item) => item.id);
-            $selectedOverlayTree.overlays['custom'] = customOverlayItems.reduce((acc, item) => {
-                acc[item.id] = true;
-                return acc;
-            }, {});
+            updateCustomOverlayTree(customOverlayItems);
         }}
     >
         {#each customOverlayItems as item (item.id)}
