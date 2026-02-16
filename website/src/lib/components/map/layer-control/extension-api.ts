@@ -84,17 +84,19 @@ export class ExtensionAPI {
             ],
         };
 
-        if (!overlayTree.overlays.hasOwnProperty(overlay.extensionName)) {
-            overlayTree.overlays[overlay.extensionName] = {};
+        const overlayTreeNode = overlayTree.overlays as Record<string, any>;
+        if (!overlayTreeNode.hasOwnProperty(overlay.extensionName)) {
+            overlayTreeNode[overlay.extensionName] = {};
         }
 
-        overlayTree.overlays[overlay.extensionName][overlay.id] = true;
+        overlayTreeNode[overlay.extensionName][overlay.id] = true;
 
         selectedOverlayTree.update((selected) => {
-            if (!selected.overlays.hasOwnProperty(overlay.extensionName)) {
-                selected.overlays[overlay.extensionName] = {};
+            const selectedNode = selected.overlays as Record<string, any>;
+            if (!selectedNode.hasOwnProperty(overlay.extensionName)) {
+                selectedNode[overlay.extensionName] = {};
             }
-            selected.overlays[overlay.extensionName][overlay.id] = true;
+            selectedNode[overlay.extensionName][overlay.id] = true;
             return selected;
         });
 
@@ -110,10 +112,11 @@ export class ExtensionAPI {
         }
 
         currentOverlays.update((current) => {
-            if (!current.overlays.hasOwnProperty(overlay.extensionName)) {
-                current.overlays[overlay.extensionName] = {};
+            const currentNode = current.overlays as Record<string, any>;
+            if (!currentNode.hasOwnProperty(overlay.extensionName)) {
+                currentNode[overlay.extensionName] = {};
             }
-            current.overlays[overlay.extensionName][overlay.id] = show;
+            currentNode[overlay.extensionName][overlay.id] = show;
             return current;
         });
     }

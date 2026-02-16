@@ -22,11 +22,18 @@
         selected?: string;
         onselect?: (value: string) => void;
         multiple: boolean;
-        checked: LayerTreeType;
+        checked: any;
     } = $props();
 
     const { customLayers } = settings;
     const { isLayerFromExtension, getLayerName } = extensionAPI;
+
+    function onRadioInput(e: Event, id: string) {
+        const target = e.target as HTMLInputElement | null;
+        if (target?.checked) {
+            onselect(id);
+        }
+    }
 
     $effect.pre(() => {
         if (checked !== undefined) {
@@ -55,7 +62,7 @@
                             value={id}
                             bind:checked={checked[id]}
                             class="scale-90"
-                            aria-label={i18n._(`layers.label.${id}`)}
+                            aria-label={i18n._(`layers.label.${id}`, id)}
                         />
                     {:else}
                         <input
@@ -64,11 +71,7 @@
                             {name}
                             value={id}
                             checked={selected === id}
-                            oninput={(e) => {
-                                if ((e.target as HTMLInputElement)?.checked) {
-                                    onselect(id);
-                                }
-                            }}
+                            oninput={(e) => onRadioInput(e, id)}
                         />
                     {/if}
                     <Label for="{name}-{id}" class="flex flex-row items-center gap-1">
@@ -77,7 +80,7 @@
                         {:else if $isLayerFromExtension(id)}
                             {$getLayerName(id)}
                         {:else}
-                            {i18n._(`layers.label.${id}`)}
+                            {i18n._(`layers.label.${id}`, id)}
                         {/if}
                     </Label>
                 </div>
@@ -90,7 +93,7 @@
                 {#snippet content()}
                     <div class="ml-2">
                         <Self
-                            node={node[id]}
+                            node={node[id] as LayerTreeType}
                             {name}
                             {selected}
                             {onselect}

@@ -1,5 +1,5 @@
 import { isMac } from '$lib/utils';
-import Sortable, { type Direction } from 'sortablejs/Sortable';
+import Sortable, { type Direction } from 'sortablejs';
 import { ListItem, ListLevel, ListRootItem } from './file-list';
 import { selection } from '$lib/logic/selection';
 import { getFileIds, moveItems } from '$lib/logic/file-actions';
@@ -61,10 +61,13 @@ export class SortableFileList {
         this._item = item;
         this._sortableLevel = sortableLevel;
         this._container = container;
+
+        const groupName = String(sortableLevel);
+        const pullGroups = allowedMoves[sortableLevel].map(String);
         this._sortable = Sortable.create(container, {
             group: {
-                name: sortableLevel,
-                pull: allowedMoves[sortableLevel],
+                name: groupName,
+                pull: pullGroups,
                 put: true,
             },
             direction: orientation,
@@ -106,34 +109,38 @@ export class SortableFileList {
             return;
         }
 
-        let fromItem = from._item;
-        let toItem = to._item;
+        let fromItem = (from as any)._item;
+        let toItem = (to as any)._item;
 
         if (this._item === toItem && !(fromItem instanceof ListRootItem)) {
             // Event is triggered on source and destination list, only handle it once
             let fromItems = [];
             let toItems = [];
 
-            if (from._waypointRoot) {
+            if ((from as any)._waypointRoot) {
                 fromItems = [fromItem.extend('waypoints')];
             } else {
                 let oldIndices: number[] =
-                    e.oldIndicies.length > 0 ? e.oldIndicies.map((i) => i.index) : [e.oldIndex];
+                    e.oldIndicies.length > 0
+                        ? e.oldIndicies.map((i: { index: number }) => i.index)
+                        : [e.oldIndex ?? -1];
                 oldIndices = oldIndices.filter((i) => i >= 0);
                 oldIndices.sort((a, b) => a - b);
 
                 fromItems = oldIndices.map((i) => fromItem.extend(i));
             }
 
-            if (from._waypointRoot && to._waypointRoot) {
+            if ((from as any)._waypointRoot && (to as any)._waypointRoot) {
                 toItems = [toItem.extend('waypoints')];
             } else {
-                if (to._waypointRoot) {
+                if ((to as any)._waypointRoot) {
                     toItem = toItem.extend('waypoints');
                 }
 
                 let newIndices: number[] =
-                    e.newIndicies.length > 0 ? e.newIndicies.map((i) => i.index) : [e.newIndex];
+                    e.newIndicies.length > 0
+                        ? e.newIndicies.map((i: { index: number }) => i.index)
+                        : [e.newIndex ?? -1];
                 newIndices = newIndices.filter((i) => i >= 0);
                 newIndices.sort((a, b) => a - b);
 
@@ -192,13 +199,17 @@ export class SortableFileList {
                 );
             });
 
+            const originalEvent = (e as any).originalEvent as
+                | MouseEvent
+                | PointerEvent
+                | KeyboardEvent
+                | undefined;
             if (
-                e.originalEvent &&
-                !(e.originalEvent.ctrlKey || e.originalEvent.metaKey || e.originalEvent.shiftKey) &&
+                originalEvent &&
+                !(originalEvent.ctrlKey || originalEvent.metaKey || originalEvent.shiftKey) &&
                 ($selection.size > 1 ||
                     !$selection.has(this._item.extend(this.getRealId(changed[0]))))
             ) {
-                // Fix bug that sometimes causes a single select to be treated as a multi-select
                 $selection.clear();
                 $selection.set(this._item.extend(this.getRealId(changed[0])), true);
             }

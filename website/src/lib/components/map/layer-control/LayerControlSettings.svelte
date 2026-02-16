@@ -170,7 +170,10 @@
                                                 {:else if $customLayers.hasOwnProperty(selectedOverlay)}
                                                     {$customLayers[selectedOverlay].name}
                                                 {:else}
-                                                    {i18n._(`layers.label.${selectedOverlay}`)}
+                                                    {i18n._(
+                                                        `layers.label.${selectedOverlay}`,
+                                                        selectedOverlay
+                                                    )}
                                                 {/if}
                                             {/if}
                                         {/if}
@@ -182,7 +185,7 @@
                                                     {#if $isLayerFromExtension(id)}
                                                         {$getLayerName(id)}
                                                     {:else}
-                                                        {i18n._(`layers.label.${id}`)}
+                                                        {i18n._(`layers.label.${id}`, id)}
                                                     {/if}
                                                 </Select.Item>
                                             {/if}
@@ -242,12 +245,12 @@
                         <Accordion.Content class="flex flex-col gap-3 overflow-visible">
                             <Select.Root bind:value={$terrainSource} type="single">
                                 <Select.Trigger class="mr-1 w-full" size="sm">
-                                    {i18n._(`layers.label.${$terrainSource}`)}
+                                    {i18n._(`layers.label.${$terrainSource}`, $terrainSource)}
                                 </Select.Trigger>
                                 <Select.Content class="h-fit max-h-[40dvh] overflow-y-auto">
                                     {#each Object.keys(terrainSources) as id}
                                         <Select.Item value={id}>
-                                            {i18n._(`layers.label.${id}`)}
+                                            {i18n._(`layers.label.${id}`, id)}
                                         </Select.Item>
                                     {/each}
                                 </Select.Content>

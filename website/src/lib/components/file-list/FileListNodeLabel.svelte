@@ -95,9 +95,15 @@
             $selection.getSelected().findIndex((i) => i.getFullId() === item.getFullId()) === 0
     );
 
-    let hidden = $derived(
-        item.level === ListLevel.WAYPOINTS ? node._data.hiddenWpt : node._data.hidden
-    );
+    let hidden = $derived.by(() => {
+        if (Array.isArray(node)) {
+            return false;
+        }
+
+        return item.level === ListLevel.WAYPOINTS
+            ? (node as any)._data.hiddenWpt
+            : (node as any)._data.hidden;
+    });
 </script>
 
 <!-- svelte-ignore a11y_click_events_have_key_events -->
