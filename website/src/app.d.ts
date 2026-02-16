@@ -10,4 +10,24 @@ declare global {
     }
 }
 
+declare module 'mapillary-js/dist/mapillary.module' {
+    export const Viewer: any;
+    export type ViewerBearingEvent = any;
+}
+
+declare module 'mapillary-js/dist/mapillary.module.js' {
+    export const Viewer: any;
+    export type ViewerBearingEvent = any;
+}
+
+declare module '$env/static/public' {
+    export const PUBLIC_MAPTILER_KEY: string;
+}
+
+declare global {
+    interface Window {
+        _map?: any;
+    }
+}
+
 export {};

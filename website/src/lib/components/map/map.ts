@@ -9,6 +9,7 @@ import { settings } from '$lib/logic/settings';
 import { tick } from 'svelte';
 import { ANCHOR_LAYER_KEY, StyleManager } from '$lib/components/map/style';
 import { MapLayerEventManager } from '$lib/components/map/map-layer-event-manager';
+import { ensureContourProtocols, ensurePmtilesProtocol } from '$lib/components/map/protocols';
 
 const { treeFileView, elevationProfile, bottomPanelSize, rightPanelSize, distanceUnits } = settings;
 
@@ -40,6 +41,10 @@ export class MapLibreGLMap {
         geolocate: boolean
     ) {
         this._maptilerKey = maptilerKey;
+
+        ensurePmtilesProtocol();
+        ensureContourProtocols();
+
         this._styleManager = new StyleManager(this._mapStore, this._maptilerKey);
         const map = new maplibregl.Map({
             container: 'map',
@@ -116,7 +121,7 @@ export class MapLibreGLMap {
         map.on('load', () => {
             this._map = map;
             this._mapStore.set(map); // only set the store after the map has loaded
-            window._map = map; // entry point for extensions
+            (window as any)._map = map; // entry point for extensions
             this.resize();
             scaleControl.setUnit(get(distanceUnits));
         });
